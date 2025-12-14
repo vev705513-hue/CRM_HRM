@@ -262,7 +262,12 @@ const TeamsManagement = () => {
                     {/* Nút THÊM ĐỘI NHÓM */}
                     <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
                         <DialogTrigger asChild>
-                            <Button className="bg-primary hover:bg-primary/90" onClick={initAddMode}>
+                            <Button
+                                className="bg-primary hover:bg-primary/90"
+                                onClick={initAddMode}
+                                disabled={!canManageTeams}
+                                title={!canManageTeams ? "Bạn không có quyền thêm đội nhóm" : ""}
+                            >
                                 <Plus className="h-4 w-4 mr-2" />
                                 Thêm Đội nhóm
                             </Button>
