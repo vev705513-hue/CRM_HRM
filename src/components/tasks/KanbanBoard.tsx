@@ -57,7 +57,7 @@ interface Task {
 }
 
 // --- useBoard HOOK LOGIC ---
-const useBoard = (teamId: string) => {
+const useBoard = (teamId: string, role?: string) => {
     const { toast } = useToast();
     const [tasks, setTasks] = useState<Task[]>([]);
     const [fields, setFields] = useState<Field[]>([]);
@@ -90,16 +90,21 @@ const useBoard = (teamId: string) => {
         }
     }, [teamId, toast]);
 
-    // Fetch tasks
+    // Fetch tasks - with role-based filtering
     const fetchTasks = useCallback(async () => {
-        if (!teamId) return;
+        if (!teamId && role !== 'admin') return;
 
         try {
-            const { data, error } = await supabase
-                .from('tasks')
-                .select('*')
-                .eq('team_id', teamId)
-                .order('created_at', { ascending: false });
+            let query = supabase.from('tasks').select('*');
+
+            // Admin sees all tasks in the system
+            // Leader sees all tasks in their team
+            // Staff sees only their own tasks
+            if (role !== 'admin') {
+                query = query.eq('team_id', teamId);
+            }
+
+            const { data, error } = await query.order('created_at', { ascending: false });
 
             if (error) throw error;
             setTasks(data || []);
@@ -111,7 +116,7 @@ const useBoard = (teamId: string) => {
                 variant: 'destructive'
             });
         }
-    }, [teamId, toast]);
+    }, [teamId, role, toast]);
 
     // Create field (column)
     const createField = useCallback(async (name: string, color: string = 'blue') => {
