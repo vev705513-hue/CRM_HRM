@@ -157,10 +157,11 @@ const Tasks = () => {
 
           {/* ======= NHÓM QUẢN LÝ CÔNG VIỆC ======= */}
           <TabsContent value="board" className="mt-6">
-            {teamId && userId && (
+            {userId && (
               <KanbanBoard
                 teamId={teamId}
                 userId={userId}
+                role={role}
                 users={Object.values(creatorData)}
               />
             )}
