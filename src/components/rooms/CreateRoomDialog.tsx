@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { Loader2 } from "lucide-react";
 
 interface CreateRoomDialogProps {
   open: boolean;
@@ -25,11 +26,21 @@ const CreateRoomDialog = ({ open, onOpenChange, onRoomCreated }: CreateRoomDialo
     setLoading(true);
 
     try {
+      if (!name.trim()) {
+        toast({
+          title: "Lỗi",
+          description: "Tên phòng không được để trống",
+          variant: "destructive"
+        });
+        setLoading(false);
+        return;
+      }
+
       const equipmentArray = equipment.split(',').map(e => e.trim()).filter(Boolean);
 
       const { error } = await supabase.from('meeting_rooms').insert({
-        name,
-        location: location || null,
+        name: name.trim(),
+        location: location.trim() || null,
         capacity: parseInt(capacity),
         equipment: equipmentArray.length > 0 ? equipmentArray : null,
         is_active: true
@@ -38,8 +49,8 @@ const CreateRoomDialog = ({ open, onOpenChange, onRoomCreated }: CreateRoomDialo
       if (error) throw error;
 
       toast({
-        title: "Success",
-        description: "Room created successfully"
+        title: "Thành công",
+        description: "Phòng được tạo thành công"
       });
 
       onRoomCreated();
@@ -48,8 +59,8 @@ const CreateRoomDialog = ({ open, onOpenChange, onRoomCreated }: CreateRoomDialo
     } catch (error) {
       console.error('Error creating room:', error);
       toast({
-        title: "Error",
-        description: "Failed to create room",
+        title: "Lỗi",
+        description: "Không thể tạo phòng",
         variant: "destructive"
       });
     } finally {
@@ -68,31 +79,32 @@ const CreateRoomDialog = ({ open, onOpenChange, onRoomCreated }: CreateRoomDialo
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md">
         <DialogHeader>
-          <DialogTitle>Create New Room</DialogTitle>
+          <DialogTitle>Tạo Phòng Họp Mới</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="name">Room Name *</Label>
+            <Label htmlFor="name">Tên phòng *</Label>
             <Input
               id="name"
               value={name}
               onChange={(e) => setName(e.target.value)}
+              placeholder="Ví dụ: Phòng họp A"
               required
             />
           </div>
 
           <div>
-            <Label htmlFor="location">Location</Label>
+            <Label htmlFor="location">Vị trí</Label>
             <Input
               id="location"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="e.g., Floor 2, Building A"
+              placeholder="Ví dụ: Tầng 2, Tòa A"
             />
           </div>
 
           <div>
-            <Label htmlFor="capacity">Capacity *</Label>
+            <Label htmlFor="capacity">Sức chứa *</Label>
             <Input
               id="capacity"
               type="number"
@@ -104,21 +116,28 @@ const CreateRoomDialog = ({ open, onOpenChange, onRoomCreated }: CreateRoomDialo
           </div>
 
           <div>
-            <Label htmlFor="equipment">Equipment (comma-separated)</Label>
+            <Label htmlFor="equipment">Thiết bị (cách nhau bằng dấu phẩy)</Label>
             <Input
               id="equipment"
               value={equipment}
               onChange={(e) => setEquipment(e.target.value)}
-              placeholder="e.g., Projector, Whiteboard, TV"
+              placeholder="Ví dụ: Máy chiếu, Bảng trắng, TV"
             />
           </div>
 
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-              Cancel
+              Hủy
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? "Creating..." : "Create Room"}
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Đang tạo...
+                </>
+              ) : (
+                "Tạo phòng"
+              )}
             </Button>
           </div>
         </form>
