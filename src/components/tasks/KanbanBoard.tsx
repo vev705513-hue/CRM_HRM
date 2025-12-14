@@ -294,8 +294,9 @@ const useBoard = (teamId: string, role?: string) => {
 };
 
 interface KanbanBoardProps {
-    teamId: string;
+    teamId?: string;
     userId: string;
+    role?: string;
     users: Array<{ id: string; first_name?: string; last_name?: string; avatar_url?: string | null }>;
 }
 
