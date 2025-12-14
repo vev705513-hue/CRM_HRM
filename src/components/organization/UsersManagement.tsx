@@ -205,6 +205,79 @@ const UsersManagement = () => {
         }
     };
     
+    // --- CHỨC NĂNG THÊM THÀNH VIÊN VÀO TEAM ---
+    const handleAddToTeam = async (user: UserDetail) => {
+        if (!selectedTeam) {
+            toast({
+                variant: "destructive",
+                title: "Lỗi",
+                description: "Vui lòng chọn một đội nhóm."
+            });
+            return;
+        }
+
+        try {
+            setLoading(true);
+
+            // Use RPC function to add team member
+            const { data, error } = await supabase.rpc('add_team_member', {
+                p_user_id: user.id,
+                p_team_id: selectedTeam
+            });
+
+            if (error) throw error;
+            if (!data || !data.success) throw new Error(data?.error || 'Failed to add team member');
+
+            toast({
+                title: "Thành công",
+                description: `${user.first_name} ${user.last_name} đã được thêm vào đội nhóm.`,
+            });
+
+            setSelectedTeam('');
+            await fetchUsers();
+        } catch (error) {
+            console.error('Lỗi thêm vào team:', error);
+            toast({
+                variant: "destructive",
+                title: "Lỗi",
+                description: (error as Error).message
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // --- CHỨC NĂNG XÓA THÀNH VIÊN KHỎI TEAM ---
+    const handleRemoveFromTeam = async (user: UserDetail) => {
+        try {
+            setLoading(true);
+
+            // Use RPC function to remove team member
+            const { data, error } = await supabase.rpc('remove_team_member', {
+                p_user_id: user.id
+            });
+
+            if (error) throw error;
+            if (!data || !data.success) throw new Error(data?.error || 'Failed to remove from team');
+
+            toast({
+                title: "Thành công",
+                description: `${user.first_name} ${user.last_name} đã được xóa khỏi đội nhóm.`,
+            });
+
+            await fetchUsers();
+        } catch (error) {
+            console.error('Lỗi xóa khỏi team:', error);
+            toast({
+                variant: "destructive",
+                title: "Lỗi",
+                description: (error as Error).message
+            });
+        } finally {
+            setLoading(false);
+        }
+    };
+
     // --- APPROVE/REJECT USER FUNCTIONS (DUAL-APPROVAL SYSTEM) ---
     const handleApproveUser = async (userId: string, userName: string) => {
         setIsApprovingUser(userId);
