@@ -98,7 +98,21 @@ const TeamsManagement = () => {
 
     useEffect(() => {
         fetchTeams();
+        checkUserRole();
     }, [fetchTeams]);
+
+    const checkUserRole = async () => {
+        try {
+            const user = await getCurrentUser();
+            if (!user) return;
+
+            const role = await getUserRole(user.id);
+            setCurrentUserRole(role);
+            setCanManageTeams(role === 'admin' || role === 'leader');
+        } catch (error) {
+            console.error('Error checking user role:', error);
+        }
+    };
 
     // --- CHỨC NĂNG DELETE ---
     const handleDeleteTeam = async (teamId: string, teamName: string) => {
