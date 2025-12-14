@@ -42,10 +42,12 @@ const TeamsManagement = () => {
     const [profiles, setProfiles] = useState<Profile[]>([]);
     const [loading, setLoading] = useState(true);
     const [isDialogOpen, setIsDialogOpen] = useState(false);
-    
+    const [currentUserRole, setCurrentUserRole] = useState<string>('staff');
+    const [canManageTeams, setCanManageTeams] = useState(false);
+
     const [isEditMode, setIsEditMode] = useState(false);
     const [formData, setFormData] = useState({ id: '', name: '', description: '', leader_id: '' });
-    
+
     const { toast } = useToast();
 
     const getLeaderName = (team: Team) => {
