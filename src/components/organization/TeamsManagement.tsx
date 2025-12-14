@@ -142,39 +142,66 @@ const TeamsManagement = () => {
     // --- CHỨC NĂNG SỬA/THÊM (HANDLE SAVE) ---
     const handleSaveTeam = async (e: React.FormEvent) => {
         e.preventDefault();
-        
+
         if (!formData.name) {
             toast({ title: "Lỗi", description: "Tên đội nhóm không được để trống.", variant: "destructive" });
+            return;
+        }
+
+        // Permission check
+        if (!canManageTeams) {
+            toast({
+                title: "Không được phép",
+                description: "Bạn không có quyền quản lý đội nhóm. Chỉ admin và leader mới có thể thực hiện hành động này.",
+                variant: "destructive"
+            });
             return;
         }
 
         try {
             setLoading(true);
             const leaderId = formData.leader_id === "none" ? null : formData.leader_id || null;
-            
-            const baseQuery = supabase.from('teams');
-            
-            const payload = {
-                name: formData.name,
-                description: formData.description,
-                leader_id: leaderId,
-            };
 
-            let error;
             if (isEditMode) {
-                ({ error } = await baseQuery.update(payload).eq('id', formData.id));
+                // For edit mode: update team directly
+                const { error: updateError } = await supabase
+                    .from('teams')
+                    .update({
+                        name: formData.name,
+                        description: formData.description,
+                        leader_id: leaderId,
+                        updated_at: new Date().toISOString(),
+                    })
+                    .eq('id', formData.id);
+
+                if (updateError) throw updateError;
+
+                // If leader changed, call RPC to sync profile
+                if (leaderId && leaderId !== formData.leader_id) {
+                    const { error: rpcError } = await supabase.rpc('assign_team_leader', {
+                        p_team_id: formData.id,
+                        p_leader_id: leaderId
+                    });
+                    if (rpcError) throw rpcError;
+                }
             } else {
-                ({ error } = await baseQuery.insert(payload));
+                // For add mode: use RPC function
+                const { data, error } = await supabase.rpc('create_team_with_leader', {
+                    p_name: formData.name,
+                    p_description: formData.description,
+                    p_leader_id: leaderId
+                });
+
+                if (error) throw error;
+                if (!data || !data.success) throw new Error(data?.error || 'Failed to create team');
             }
 
-            if (error) throw error;
-
             toast({ title: "Thành công", description: `Đội nhóm '${formData.name}' đã được ${isEditMode ? 'cập nhật' : 'thêm'}.` });
-            
+
             setIsDialogOpen(false);
             setFormData({ id: '', name: '', description: '', leader_id: '' });
             setIsEditMode(false);
-            
+
             await fetchTeams();
 
         } catch (error) {
