@@ -333,7 +333,7 @@ const priorityColors = {
     urgent: 'bg-red-100 text-red-700 dark:bg-red-900 dark:text-red-300'
 };
 
-export const KanbanBoard = ({ teamId, userId, users }: KanbanBoardProps) => {
+export const KanbanBoard = ({ teamId = '', userId, role, users }: KanbanBoardProps) => {
     const { toast } = useToast();
     const {
         tasks,
@@ -346,7 +346,7 @@ export const KanbanBoard = ({ teamId, userId, users }: KanbanBoardProps) => {
         updateTask,
         deleteTask,
         getTasksInField
-    } = useBoard(teamId);
+    } = useBoard(teamId, role);
 
     const [isAddColumnOpen, setIsAddColumnOpen] = useState(false);
     const [columnName, setColumnName] = useState('');
