@@ -116,10 +116,20 @@ const TeamsManagement = () => {
 
     // --- CHỨC NĂNG DELETE ---
     const handleDeleteTeam = async (teamId: string, teamName: string) => {
+        // Permission check
+        if (!canManageTeams) {
+            toast({
+                title: "Không được phép",
+                description: "Bạn không có quyền xóa đội nhóm.",
+                variant: "destructive"
+            });
+            return;
+        }
+
         if (!confirm(`Bạn có chắc chắn muốn xóa đội nhóm "${teamName}" không? Hành động này không thể hoàn tác.`)) {
             return;
         }
-        
+
         try {
             setLoading(true);
             const { error } = await supabase
