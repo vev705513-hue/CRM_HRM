@@ -51,6 +51,7 @@ const DashboardLayout = ({ children, role = 'staff' }: DashboardLayoutProps) => 
 
     const menuItems = [...baseMenuItems];
     if (userRole === 'admin') {
+        menuItems.push({ icon: ClipboardCheck, label: "Phê duyệt Đăng ký", path: "/admin/registrations" });
         menuItems.push({ icon: Settings, label: "Quản lý Tổ chức", path: "/organization" });
     }
 
