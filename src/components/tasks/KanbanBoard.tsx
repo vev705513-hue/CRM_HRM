@@ -249,11 +249,11 @@ const useBoard = (teamId: string, role?: string) => {
 
     // Initial load and Real-time subscription (simplified)
     useEffect(() => {
-        if (teamId) {
+        if (teamId || role === 'admin') {
             fetchFields();
             fetchTasks();
         }
-    }, [teamId, fetchFields, fetchTasks]);
+    }, [teamId, role, fetchFields, fetchTasks]);
 
     useEffect(() => {
         if (!teamId) return;
